@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
+#include "projdefs.h"
 #pragma GCC optimize ("O0")
 
 #include <stdio.h>
@@ -16,6 +17,7 @@
 
 #define DELAY_PIN 2
 #define TASK_DELAY_PIN 3
+
 
 int count = 0;
 bool on = false;
@@ -47,8 +49,18 @@ void delay_blink_task(__unused void *params) {
 
 void freertos_blink_task(__unused void *params)
 {
+    int toggle = 1;
+    gpio_init(TASK_DELAY_PIN);
+    gpio_set_dir(TASK_DELAY_PIN, GPIO_OUT);
+    gpio_put(TASK_DELAY_PIN, toggle);
 
+    while (true) {
+        toggle = !toggle;
+        gpio_put(TASK_DELAY_PIN, toggle);
+        vTaskDelay(pdTICKS_TO_MS(1000));
+    }
 }
+
 
 void main_task(__unused void *params) {
     xTaskCreate(delay_blink_task, "DelayBlinkThread",
@@ -57,12 +69,12 @@ void main_task(__unused void *params) {
                 BLINK_TASK_STACK_SIZE, NULL, BLINK_TASK_PRIORITY, NULL);
 
     while (1) {
-        // uint32_t k;
-        // for (int i = 0; i < 30; i++) {
-        //     uint32_t j = 0;
-        //     j = ((~j >> i) + 1) * 27644437;
-        //     k = j;
-        // }
+        uint32_t k;
+        for (int i = 0; i < 30; i++) {
+            uint32_t j = 0;
+            j = ((~j >> i) + 1) * 27644437;
+            k = j;
+        }
     }
 
     // char c;
