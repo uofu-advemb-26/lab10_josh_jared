@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
+#pragma GCC optimize ("O0")
 
 #include <stdio.h>
 
@@ -13,6 +14,9 @@
 #include "pico/multicore.h"
 #include "pico/cyw43_arch.h"
 
+#define DELAY_PIN 2
+#define TASK_DELAY_PIN 3
+
 int count = 0;
 bool on = false;
 
@@ -21,24 +25,52 @@ bool on = false;
 #define MAIN_TASK_STACK_SIZE configMINIMAL_STACK_SIZE
 #define BLINK_TASK_STACK_SIZE configMINIMAL_STACK_SIZE
 
-void blink_task(__unused void *params) {
-    hard_assert(cyw43_arch_init() == PICO_OK);
+void delay_blink_task(__unused void *params) {
+    int toggle = 1;
+    gpio_init(DELAY_PIN);
+    gpio_set_dir(DELAY_PIN, GPIO_OUT);
+    gpio_put(DELAY_PIN, toggle);
+
+    // hard_assert(cyw43_arch_init() == PICO_OK);
+    // while (true) {
+    //     cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, on);
+    //     if (count++ % 11) on = !on;
+    //     vTaskDelay(500);
+    // }
+
     while (true) {
-        cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, on);
-        if (count++ % 11) on = !on;
-        vTaskDelay(500);
+        toggle = !toggle;
+        gpio_put(DELAY_PIN, toggle);
+        sleep_ms(1000);
     }
 }
 
+void freertos_blink_task(__unused void *params)
+{
+
+}
+
 void main_task(__unused void *params) {
-    xTaskCreate(blink_task, "BlinkThread",
+    xTaskCreate(delay_blink_task, "DelayBlinkThread",
                 BLINK_TASK_STACK_SIZE, NULL, BLINK_TASK_PRIORITY, NULL);
-    char c;
-    while(c = getchar()) {
-        if (c <= 'z' && c >= 'a') putchar(c - 32);
-        else if (c >= 'A' && c <= 'Z') putchar(c + 32);
-        else putchar(c);
+    xTaskCreate(freertos_blink_task, "FreeRTOSBlinkThread",
+                BLINK_TASK_STACK_SIZE, NULL, BLINK_TASK_PRIORITY, NULL);
+
+    while (1) {
+        // uint32_t k;
+        // for (int i = 0; i < 30; i++) {
+        //     uint32_t j = 0;
+        //     j = ((~j >> i) + 1) * 27644437;
+        //     k = j;
+        // }
     }
+
+    // char c;
+    // while(c = getchar()) {
+    //     if (c <= 'z' && c >= 'a') putchar(c - 32);
+    //     else if (c >= 'A' && c <= 'Z') putchar(c + 32);
+    //     else putchar(c);
+    // }
 }
 
 int main( void )
