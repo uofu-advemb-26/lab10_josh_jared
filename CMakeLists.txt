@@ -61,7 +61,7 @@ set(PICO_BOARD pico_w CACHE STRING "Board type")
 include(${PICO_SDK_PATH}/pico_sdk_init.cmake)
 
 # This imports pico-extras (pico/sleep.h etc.). Must be after the SDK and before project()
-include(lib/pico-extras/external/pico_extras_import.cmake)
+include(pico_extras_import.cmake)
 
 # This imports the library configuration for FreeRTOS
 include(${FREERTOS_PATH}/portable/ThirdParty/GCC/RP2040/FreeRTOS_Kernel_import.cmake)
